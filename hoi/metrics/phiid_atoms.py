@@ -239,7 +239,7 @@ class AtomsPhiID(HOIEstimator):
             "stu1": 13,
             "stu2": 14,
             "u1ts": 7,
-            "u2ts": 9,
+            "u2ts": 11,
             "sts": 15,
         }
 

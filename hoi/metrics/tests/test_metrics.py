@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from hoi.core import get_mi
 from hoi.metrics import (
     DTC,
     RSI,
@@ -364,6 +365,19 @@ class TestMetricsFunc(object):
         elif metric == AtomsPhiID:
             mult = [1, 2]
         np.testing.assert_array_equal(df["multiplet"].values[0], mult)
+
+    def test_phiid_atoms(self):
+        """The 16 atoms add up to the information of the past on the future."""
+        names = ["r", "u1", "u2", "s"]
+        atoms = [past + "t" + future for past in names for future in names]
+
+        rng = np.random.RandomState(0)
+        x = rng.normal(size=(1000, 2))
+        for i in range(1, len(x)):
+            x[i] += [[0.3, 0.4], [0.2, 0.5]] @ x[i - 1]
+        hoi = AtomsPhiID(x).fit(atoms=atoms, method="gauss")
+        total = get_mi(method="gauss")(x[:-1].T, x[1:].T)
+        np.testing.assert_allclose(hoi[0, 0], total, rtol=1e-3)
 
     @pytest.mark.parametrize("xy", [(x_dotot, None)])
     @pytest.mark.parametrize("metric", [DOtot])
